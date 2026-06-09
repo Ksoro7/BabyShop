@@ -1,7 +1,7 @@
 <div class="detail-page" *ngIf="(product$ | async) as product">
 
   <header class="detail-header">
-    <div class="logo-small">BABYSHOP</div>
+    <img src="assets/images/image.png" alt="RaBiShop" class="logo-small">
     <div class="header-links">
       <a routerLink="/catalog">Retour au catalogue</a>
       <a routerLink="/checkout">Panier</a>
@@ -29,11 +29,11 @@
       <p class="price">{{ product.price | prixFcfa }}</p>
 
       <div class="stock"
-           [class.low]="product.stockQty > 0 && product.stockQty <= 10"
+           [class.low]="product.stockQty > 0 && product.stockQty <= lowStockThreshold"
            [class.rupture]="product.stockQty === 0">
         <ng-container [ngSwitch]="true">
           <span *ngSwitchCase="product.stockQty === 0" class="badge-rupture">Rupture de stock</span>
-          <span *ngSwitchCase="product.stockQty <= 10" class="badge-low">Stock faible — Plus que {{ product.stockQty }}</span>
+          <span *ngSwitchCase="product.stockQty <= lowStockThreshold" class="badge-low">Stock faible — Plus que {{ product.stockQty }}</span>
           <span *ngSwitchDefault class="badge-ok">✓ En stock</span>
         </ng-container>
       </div>

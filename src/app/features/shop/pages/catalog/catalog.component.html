@@ -1,7 +1,7 @@
 <div class="catalog-page">
 
   <header class="catalog-header">
-    <div class="logo-small">BABYSHOP</div>
+    <img src="assets/images/image.png" alt="RaBiShop" class="logo-small">
     <div class="header-actions">
       <a routerLink="/" class="back-link">Accueil</a>
       <a routerLink="/checkout" class="cart-link">Panier</a>
@@ -20,14 +20,61 @@
           (input)="onSearch($any($event.target).value)"
         />
       </div>
+
+      <div class="filter-section" *ngIf="rootCategories.length > 0">
+        <label class="filter-label">Catégories</label>
+        <div class="category-filter-list">
+
+          <!-- Option "Tous" -->
+          <button class="chip"
+                  [class.active]="!selectedCategoryId"
+                  (click)="selectCategory(null)">
+            Tous
+          </button>
+
+          <!-- Catégories racines -->
+          <ng-container *ngFor="let cat of rootCategories">
+            <!-- Catégorie avec enfants : dépliable -->
+            <div class="category-tree-item" *ngIf="cat.children && cat.children.length > 0">
+              <button class="chip chip-parent"
+                      [class.active]="selectedCategoryId === cat.id"
+                      (click)="selectCategory(cat.id)">
+                <span>{{ cat.name }}</span>
+                <svg class="expand-icon" [class.expanded]="expandedParentId === cat.id"
+                     width="10" height="6" viewBox="0 0 10 6"
+                     (click)="$event.stopPropagation(); toggleExpand(cat.id)">
+                  <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </button>
+              <div class="subcategories" *ngIf="expandedParentId === cat.id">
+                <button *ngFor="let child of cat.children"
+                        class="chip chip-child"
+                        [class.active]="selectedCategoryId === child.id"
+                        (click)="selectCategory(child.id)">
+                  {{ child.name }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Catégorie sans enfants : lien simple -->
+            <button *ngIf="!cat.children || cat.children.length === 0"
+                    class="chip"
+                    [class.active]="selectedCategoryId === cat.id"
+                    (click)="selectCategory(cat.id)">
+              {{ cat.name }}
+            </button>
+          </ng-container>
+
+        </div>
+      </div>
     </aside>
 
     <main class="product-grid">
 
       <div class="grid-header">
-        <h2>Produits</h2>
+        <h2>{{ selectedCategoryName || 'Produits' }}</h2>
         <span class="product-count" *ngIf="(products$ | async) as products">
-          {{ products.length }} produits
+          {{ products.length }} produit{{ products.length > 1 ? 's' : '' }}
         </span>
       </div>
 
@@ -51,8 +98,8 @@
                 <span class="product-price">{{ product.price | prixFcfa }}</span>
                 <span class="stock-badge-sm"
                       [class.rupture]="product.stockQty === 0"
-                      [class.low]="product.stockQty > 0 && product.stockQty <= 10"
-                      *ngIf="product.stockQty <= 10">
+                      [class.low]="product.stockQty > 0 && product.stockQty <= lowStockThreshold"
+                      *ngIf="product.stockQty <= lowStockThreshold">
                   {{ product.stockQty === 0 ? 'Rupture' : 'Stock faible' }}
                 </span>
               </div>

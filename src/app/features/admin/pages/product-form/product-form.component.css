@@ -129,3 +129,12 @@
   padding-top: 16px;
   border-top: 1px solid #f0f0f0;
 }
+
+@media (max-width: 768px) {
+  .dash-header { flex-direction: column; gap: 12px; align-items: stretch; }
+  .dash-header h1 { font-size: 22px; }
+  .dash-card { padding: 20px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-actions { flex-direction: column; gap: 8px; }
+  .btn-primary, .btn-secondary { justify-content: center; }
+}

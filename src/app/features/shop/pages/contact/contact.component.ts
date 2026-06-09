@@ -1,5 +1,11 @@
+/**
+ * @file    contact.component.ts
+ * @change  [WHATSAPP] Adaptation au nouveau signature openWhatsApp - 2026-06-07
+ */
+
 import { Component } from '@angular/core';
 import { WhatsAppUtil } from '../../../../infrastructure/utils/whatsapp.util';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-contact',
@@ -8,6 +14,6 @@ import { WhatsAppUtil } from '../../../../infrastructure/utils/whatsapp.util';
 })
 export class ContactComponent {
   onWhatsApp(): void {
-    WhatsAppUtil.openWhatsApp('Hi! I have a question about BabyShop.');
+    WhatsAppUtil.openWhatsApp('Bonjour RaBiShop, j\'ai une question.', environment.whatsappNumber);
   }
 }

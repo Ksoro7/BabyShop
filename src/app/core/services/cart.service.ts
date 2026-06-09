@@ -5,7 +5,7 @@ import { catchError, map, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { AuthStateService } from './auth-state.service';
 
-const CART_LOCAL_KEY = 'babyshop_cart';
+const CART_LOCAL_KEY = 'rabishop_cart';
 
 export interface LocalCartItem {
   productId: string;

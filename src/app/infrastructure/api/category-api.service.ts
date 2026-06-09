@@ -16,6 +16,13 @@ export class CategoryApiService extends BaseApiService {
     return this.get<Category[]>('/categories');
   }
 
+  /**
+   * Retourne l'arborescence complète des catégories (racines avec leurs enfants).
+   */
+  getTree(): Observable<Category[]> {
+    return this.get<Category[]>('/categories/tree');
+  }
+
   create(category: Partial<Category>): Observable<Category> {
     return this.post<Category>('/categories', category);
   }

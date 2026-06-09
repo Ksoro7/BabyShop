@@ -1,3 +1,8 @@
+/**
+ * @file    product-detail.component.ts
+ * @change  [WHATSAPP] Adaptation nouveau signature openWhatsApp + message inline - 2026-06-07
+ */
+
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CatalogStore } from '../../store/catalog.store';
@@ -6,6 +11,8 @@ import { Observable } from 'rxjs';
 import { Product } from '../../../../domain/models/product.model';
 import { WhatsAppUtil } from '../../../../infrastructure/utils/whatsapp.util';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
+import { environment } from '../../../../../environments/environment';
+import { LOW_STOCK_THRESHOLD } from '../../../../shared/constants/stock.constants';
 
 @Component({
   selector: 'app-product-detail',
@@ -13,6 +20,8 @@ import { ToastService } from '../../../../shared/components/toast/toast.service'
   styleUrls: ['./product-detail.component.css']
 })
 export class ProductDetailComponent implements OnInit {
+  protected readonly lowStockThreshold = LOW_STOCK_THRESHOLD;
+
   product$!: Observable<Product | undefined>;
   selectedImage = '';
   quantity = 1;
@@ -49,9 +58,18 @@ export class ProductDetailComponent implements OnInit {
   }
 
   orderViaWhatsApp(product: Product): void {
-    const items = [{ product, quantity: this.quantity, selectedSize: '', selectedColor: '' }];
     const total = product.price * this.quantity;
-    const message = WhatsAppUtil.generateOrderMessage(items, total, 'TODAY' as any);
-    WhatsAppUtil.openWhatsApp(message);
+    const message = [
+      `Bonjour ${environment.commercialName} 👋`,
+      '',
+      'Je souhaite passer une commande sur RaBiShop :',
+      '',
+      `- ${product.name} x${this.quantity} → ${total.toLocaleString('fr-FR')} FCFA`,
+      '',
+      `💰 Total : ${total.toLocaleString('fr-FR')} FCFA`,
+      '',
+      'Merci de confirmer ma commande 🙏',
+    ].join('\n');
+    WhatsAppUtil.openWhatsApp(message, environment.whatsappNumber);
   }
 }

@@ -1,6 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+/**
+ * @file    login.component.ts
+ * @change  [WELCOME-DISCOUNT] Bannière de bienvenue après inscription - 2026-06-08
+ */
+
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 
@@ -9,13 +16,15 @@ import { ToastService } from '../../../../shared/components/toast/toast.service'
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent implements OnInit, OnDestroy {
   formConnexion!: FormGroup;
   formInscription!: FormGroup;
   chargement = false;
   modeInscription = false;
   showPassword = false;
   showPasswordIns = false;
+
+  private readonly destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
@@ -64,16 +73,34 @@ export class LoginComponent implements OnInit {
     });
   }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  /**
+   * Inscription : si un code de bienvenue est retourné,
+   * stocke le code et affiche la bannière pendant 8s.
+   * @change [WELCOME-DISCOUNT] Bannière de bienvenue - 2026-06-08
+   */
   sInscrire(): void {
     if (this.formInscription.invalid) return;
     this.chargement = true;
     const data = this.formInscription.value;
 
-    this.auth.inscription(data).subscribe({
+    this.auth.inscription(data).pipe(takeUntil(this.destroy$)).subscribe({
       next: (resultat) => {
         if (resultat.success) {
-          this.toast.show('Inscription réussie !', 'success');
           this.chargement = false;
+
+          if (resultat.welcomeDiscountCode) {
+            this.toast.show(
+              `🎉 Bienvenue ! Votre code de bienvenue : ${resultat.welcomeDiscountCode} — -10% sur votre première commande`,
+              'success', 8000
+            );
+          } else {
+            this.toast.show('Inscription réussie !', 'success');
+          }
           this.router.navigate([this.auth.estAdmin ? '/admin' : '/']);
         } else {
           this.chargement = false;
@@ -92,4 +119,5 @@ export class LoginComponent implements OnInit {
       }
     });
   }
+
 }

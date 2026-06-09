@@ -166,3 +166,16 @@
 .action-link:hover {
   text-decoration: underline;
 }
+
+@media (max-width: 768px) {
+  .dash-header { flex-direction: column; gap: 8px; align-items: stretch; }
+  .dash-header h1 { font-size: 22px; }
+  .promo-form .form-row { flex-direction: column; }
+  .form-group { min-width: 100%; }
+  .form-action { width: 100%; }
+  .btn-primary { width: 100%; justify-content: center; display: flex; }
+  .dash-card { padding: 16px; }
+  .dash-table { font-size: 13px; min-width: 500px; }
+  .dash-card { overflow-x: auto; }
+  .dash-table th, .dash-table td { padding: 10px 8px; white-space: nowrap; }
+}

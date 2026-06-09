@@ -1,13 +1,18 @@
-import { Component, OnInit } from '@angular/core';
+// @change [CATEGORIES] Landing dynamique depuis l'API + dropdown navigation Vêtements - 07/06/2026
+
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CatalogStore } from '../../store/catalog.store';
 import { CartStore } from '../../store/cart.store';
 import { AuthService, UtilisateurConnecte } from '../../../../core/services/auth.service';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { CategoryApiService } from '../../../../infrastructure/api/category-api.service';
+import { Category } from '../../../../domain/models/category.model';
+import { Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import { Product } from '../../../../domain/models/product.model';
 import { WhatsAppUtil } from '../../../../infrastructure/utils/whatsapp.util';
+import { environment } from '../../../../../environments/environment';
+import { LOW_STOCK_THRESHOLD } from '../../../../shared/constants/stock.constants';
 
-interface CategoryCard { name: string; image: string; slug: string; }
 interface Benefit { icon: string; title: string; description: string; }
 
 @Component({
@@ -15,7 +20,9 @@ interface Benefit { icon: string; title: string; description: string; }
   templateUrl: './landing.component.html',
   styleUrls: ['./landing.component.css']
 })
-export class LandingComponent implements OnInit {
+export class LandingComponent implements OnInit, OnDestroy {
+  protected readonly lowStockThreshold = LOW_STOCK_THRESHOLD;
+
   featuredProducts$: Observable<Product[]>;
   cartCount$: Observable<number>;
   mobileMenuOpen = false;
@@ -23,11 +30,14 @@ export class LandingComponent implements OnInit {
   estAdmin$: Observable<boolean>;
   utilisateur$: Observable<UtilisateurConnecte | null>;
 
-  categories: CategoryCard[] = [
-    { name: 'Enfants', image: 'assets/images/product_2_1779988777351.png', slug: 'children' },
-    { name: 'Femmes', image: 'assets/images/hero_woman_1779988367801.png', slug: 'women' },
-    { name: 'Hommes', image: 'assets/images/product_3_1779989091091.png', slug: 'men' },
-  ];
+  /** Catégories racines issues de l'API (arborescence complète). */
+  rootCategories: Category[] = [];
+  /** État d'ouverture du dropdown "Vêtements" dans la navigation. */
+  dropdownOpen = false;
+  /** État d'ouverture du dropdown mobile pour les catégories avec enfants. */
+  mobileDropdownCategoryId: string | null = null;
+
+  private readonly destroy$ = new Subject<void>();
 
   benefits: Benefit[] = [
     { icon: '🚚', title: 'Livraison rapide', description: 'Livraison en 24h ou moins. Nous livrons partout où vous êtes.' },
@@ -38,7 +48,8 @@ export class LandingComponent implements OnInit {
   constructor(
     private catalogStore: CatalogStore,
     private cartStore: CartStore,
-    private authService: AuthService
+    private authService: AuthService,
+    private categoryApi: CategoryApiService
   ) {
     this.featuredProducts$ = this.catalogStore.products$.pipe(
       map(products => products.slice(0, 3))
@@ -51,17 +62,65 @@ export class LandingComponent implements OnInit {
 
   ngOnInit(): void {
     this.catalogStore.fetchProducts();
+    this.loadCategories();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  /**
+   * Charge l'arborescence des catégories depuis l'API.
+   */
+  private loadCategories(): void {
+    this.categoryApi.getTree().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (categories) => this.rootCategories = categories,
+      error: () => this.rootCategories = []
+    });
+  }
+
+  /**
+   * URL d'affichage pour une catégorie : imageUrl si présente, sinon image par défaut.
+   */
+  categoryImage(cat: Category): string {
+    return cat.imageUrl || 'assets/placeholder.png';
+  }
+
+  /**
+   * Bascule l'ouverture du dropdown d'une catégorie parente en navigation mobile.
+   */
+  toggleMobileDropdown(categoryId: string): void {
+    if (this.mobileDropdownCategoryId === categoryId) {
+      this.mobileDropdownCategoryId = null;
+    } else {
+      this.mobileDropdownCategoryId = categoryId;
+    }
   }
 
   toggleMobileMenu(): void {
     this.mobileMenuOpen = !this.mobileMenuOpen;
+    if (!this.mobileMenuOpen) {
+      this.dropdownOpen = false;
+      this.mobileDropdownCategoryId = null;
+    }
+  }
+
+  closeMobileMenu(): void {
+    this.mobileMenuOpen = false;
+    this.dropdownOpen = false;
+    this.mobileDropdownCategoryId = null;
   }
 
   onWhatsAppOrder(): void {
-    const message = WhatsAppUtil.generateOrderMessage(
-      [{ product: null as any, quantity: 0, selectedSize: '', selectedColor: '' }], 0, 'TODAY' as any
-    );
-    WhatsAppUtil.openWhatsApp(message);
+    const message = [
+      `Bonjour ${environment.commercialName} 👋`,
+      '',
+      'Je souhaite passer une commande sur RaBiShop :',
+      '',
+      'Merci de confirmer ma commande 🙏',
+    ].join('\n');
+    WhatsAppUtil.openWhatsApp(message, environment.whatsappNumber);
   }
 
   deconnexion(): void {

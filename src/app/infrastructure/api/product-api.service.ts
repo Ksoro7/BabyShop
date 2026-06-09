@@ -53,9 +53,17 @@ export class ProductApiService extends BaseApiService {
     return this.get<ProductBackend[]>('/admin/products');
   }
 
-  getAll(page = 0, size = 20, keyword?: string): Observable<SpringPage<ProductBackend>> {
+  /**
+   * Liste paginée des produits actifs, avec filtres optionnels.
+   * @param page      numéro de page (0-indexé)
+   * @param size      taille de page
+   * @param keyword   filtre texte optionnel
+   * @param categoryId filtre catégorie optionnel
+   */
+  getAll(page = 0, size = 20, keyword?: string, categoryId?: string): Observable<SpringPage<ProductBackend>> {
     let params = new HttpParams().set('page', page).set('size', size);
     if (keyword) params = params.set('keyword', keyword);
+    if (categoryId) params = params.set('categoryId', categoryId);
     return this.get<SpringPage<ProductBackend>>('/products', params);
   }
 

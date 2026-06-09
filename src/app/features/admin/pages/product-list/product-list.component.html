@@ -9,13 +9,20 @@
   (cancel)="fermerModal()"
 ></app-confirm-modal>
 
+<!-- Modal de sélection de catégorie pour nouveau produit -->
+<app-category-select-modal
+  *ngIf="showCategoryModal"
+  (categorySelected)="onCategorySelected($event)"
+  (closed)="onCategoryModalClosed()"
+></app-category-select-modal>
+
 <div class="page">
   <header class="dash-header">
     <div>
       <h1>Produits</h1>
       <span class="dash-count">{{ products.length }} articles</span>
     </div>
-    <a routerLink="/admin/products/new" class="btn-primary">+ Nouveau produit</a>
+    <button (click)="openNewProductModal()" class="btn-primary">+ Nouveau produit</button>
   </header>
 
   <app-spinner *ngIf="chargement" text="Chargement des produits..."></app-spinner>

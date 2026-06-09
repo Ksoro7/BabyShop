@@ -2,20 +2,46 @@
 
   <!-- Navbar -->
   <header class="navbar">
-    <div class="logo">BABYSHOP</div>
+    <img src="assets/images/image.png" alt="RaBiShop" class="logo">
     <button class="hamburger" (click)="toggleMobileMenu()" [class.open]="mobileMenuOpen">
       <span></span><span></span><span></span>
     </button>
     <nav class="nav-links" [class.open]="mobileMenuOpen">
-      <a routerLink="/" class="active" (click)="mobileMenuOpen = false">Accueil</a>
-      <a routerLink="/catalog" (click)="mobileMenuOpen = false">Produits</a>
-      <a routerLink="/about" (click)="mobileMenuOpen = false">À propos</a>
-      <a routerLink="/contact" (click)="mobileMenuOpen = false">Contact</a>
+      <a routerLink="/" class="active" (click)="closeMobileMenu()">Accueil</a>
+
+      <!-- Lien direct "Tous les produits" -->
+      <a routerLink="/catalog" (click)="closeMobileMenu()">Tous les produits</a>
+
+      <!-- Catégories racines depuis l'API -->
+      <ng-container *ngFor="let cat of rootCategories">
+        <!-- Si la catégorie a des enfants : dropdown -->
+        <div class="nav-dropdown" *ngIf="cat.children && cat.children.length > 0"
+             (mouseenter)="dropdownOpen = true" (mouseleave)="dropdownOpen = false">
+          <a class="nav-dropdown-trigger" [routerLink]="'/catalog'" [queryParams]="{categoryId: cat.id}"
+             (click)="closeMobileMenu()"
+             (mouseenter)="dropdownOpen = true">
+            {{ cat.name }}
+            <svg class="dropdown-arrow" width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </a>
+          <div class="nav-dropdown-menu" *ngIf="dropdownOpen" (mouseenter)="dropdownOpen = true" (mouseleave)="dropdownOpen = false">
+            <a *ngFor="let child of cat.children" [routerLink]="'/catalog'" [queryParams]="{categoryId: child.id}"
+               (click)="closeMobileMenu()">{{ child.name }}</a>
+          </div>
+        </div>
+
+        <!-- Sinon : lien simple -->
+        <a *ngIf="!cat.children || cat.children.length === 0"
+           [routerLink]="'/catalog'" [queryParams]="{categoryId: cat.id}"
+           (click)="closeMobileMenu()">{{ cat.name }}</a>
+      </ng-container>
+
+      <a routerLink="/about" (click)="closeMobileMenu()">À propos</a>
+      <a routerLink="/contact" (click)="closeMobileMenu()">Contact</a>
     </nav>
     <div class="nav-actions">
       <a routerLink="/login" class="login-link" *ngIf="(estConnecte$ | async) === false">Connexion</a>
       <ng-container *ngIf="(estConnecte$ | async)">
-        <a routerLink="/account" class="login-link">{{ (utilisateur$ | async)?.nom || 'Mon compte' }}</a>
+        <a routerLink="/mon-compte" class="login-link">{{ (utilisateur$ | async)?.nom || 'Mon compte' }}</a>
         <a routerLink="/admin" class="admin-link" *ngIf="(estAdmin$ | async)">Admin</a>
         <a (click)="deconnexion()" class="login-link" style="cursor:pointer">Déconnexion</a>
       </ng-container>
@@ -27,7 +53,7 @@
   </header>
 
   <!-- Mobile overlay -->
-  <div class="nav-overlay" *ngIf="mobileMenuOpen" (click)="mobileMenuOpen = false"></div>
+  <div class="nav-overlay" *ngIf="mobileMenuOpen" (click)="closeMobileMenu()"></div>
 
   <!-- Hero Section -->
   <section class="hero">
@@ -38,7 +64,7 @@
       <div class="hero-ctas">
         <button class="btn-whatsapp" (click)="onWhatsAppOrder()">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          Commander via WhatsApp (01 52 77 85 48)
+          Commander via WhatsApp 
         </button>
         <button class="btn-outline" routerLink="/catalog">Voir la collection</button>
       </div>
@@ -51,10 +77,11 @@
   <!-- Categories Section -->
   <section class="categories">
     <h2 class="section-title">Acheter par <span class="highlight">catégorie</span></h2>
-    <div class="categories-grid">
-      <a *ngFor="let cat of categories" class="category-card" [routerLink]="'/catalog'" [queryParams]="{category: cat.slug}">
+    <div class="categories-grid" *ngIf="rootCategories.length > 0">
+      <a *ngFor="let cat of rootCategories" class="category-card"
+         [routerLink]="'/catalog'" [queryParams]="{categoryId: cat.id}">
         <div class="category-image">
-          <img [src]="cat.image" [alt]="cat.name">
+          <img [src]="categoryImage(cat)" [alt]="cat.name">
         </div>
         <span class="category-name">{{ cat.name }}</span>
       </a>
@@ -74,8 +101,8 @@
           <span class="product-price">{{ product.price | prixFcfa }}</span>
           <span class="stock-badge-sm"
                 [class.rupture]="product.stockQty === 0"
-                [class.low]="product.stockQty > 0 && product.stockQty <= 10"
-                *ngIf="product.stockQty <= 10">
+                [class.low]="product.stockQty > 0 && product.stockQty <= lowStockThreshold"
+                *ngIf="product.stockQty <= lowStockThreshold">
             {{ product.stockQty === 0 ? 'Rupture' : 'Stock faible' }}
           </span>
           <button class="btn-add-cart" [routerLink]="['/product', product.id]" [class.disabled]="product.stockQty === 0">Voir les détails</button>
@@ -99,15 +126,13 @@
   <footer class="footer">
     <div class="footer-content">
       <div class="footer-brand">
-        <h3>BABYSHOP</h3>
+        <img src="assets/images/image.png" alt="RaBiShop" class="footer-logo">
         <p>Votre destination mode premium pour enfants, femmes et hommes.</p>
       </div>
       <div class="footer-links">
         <h4>Boutique</h4>
         <a routerLink="/catalog">Tous les produits</a>
-        <a routerLink="/catalog" [queryParams]="{category: 'women'}">Femmes</a>
-        <a routerLink="/catalog" [queryParams]="{category: 'men'}">Hommes</a>
-        <a routerLink="/catalog" [queryParams]="{category: 'children'}">Enfants</a>
+        <a *ngFor="let cat of rootCategories" [routerLink]="'/catalog'" [queryParams]="{categoryId: cat.id}">{{ cat.name }}</a>
       </div>
       <div class="footer-links">
         <h4>Infos</h4>
@@ -123,7 +148,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2026 BabyShop. Tous droits réservés.</p>
+      <p>&copy; 2026 RaBiShop. Tous droits réservés.</p>
     </div>
   </footer>
 

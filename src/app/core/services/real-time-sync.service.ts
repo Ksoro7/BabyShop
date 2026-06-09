@@ -24,12 +24,12 @@ export class RealTimeSyncService implements OnDestroy {
     interval(5000)
       .pipe(takeUntil(this._destroy$))
       .subscribe(() => {
-        const stocke = localStorage.getItem('babyshop_sync_events');
+        const stocke = localStorage.getItem('rabishop_sync_events');
         if (stocke) {
           try {
             const evenements: EvenementSync[] = JSON.parse(stocke);
             evenements.forEach(evt => this._evenements.next(evt));
-            localStorage.removeItem('babyshop_sync_events');
+            localStorage.removeItem('rabishop_sync_events');
           } catch {}
         }
       });
@@ -38,10 +38,10 @@ export class RealTimeSyncService implements OnDestroy {
   emettreEvenement(evenement: EvenementSync): void {
     this._evenements.next(evenement);
 
-    const stocke = localStorage.getItem('babyshop_sync_events');
+    const stocke = localStorage.getItem('rabishop_sync_events');
     const evenements: EvenementSync[] = stocke ? JSON.parse(stocke) : [];
     evenements.push(evenement);
-    localStorage.setItem('babyshop_sync_events', JSON.stringify(evenements));
+    localStorage.setItem('rabishop_sync_events', JSON.stringify(evenements));
   }
 
   ngOnDestroy(): void {

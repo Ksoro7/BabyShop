@@ -13,8 +13,8 @@ import { Injectable } from '@angular/core';
  */
 @Injectable({ providedIn: 'root' })
 export class TokenStorageService {
-  private readonly ACCESS_KEY = 'babyshop_access_token';
-  private readonly REFRESH_KEY = 'babyshop_refresh_token';
+private readonly ACCESS_KEY = 'rabishop_access_token';
+private readonly REFRESH_KEY = 'rabishop_refresh_token';
 
   getAccessToken(): string | null {
     try {

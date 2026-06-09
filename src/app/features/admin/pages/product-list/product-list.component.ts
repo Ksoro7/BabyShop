@@ -1,4 +1,7 @@
+// @change [CATEGORIES] Modal de sélection catégorie pour nouveau produit - 07/06/2026
+
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { ProductApiService, ProductBackend } from '../../../../infrastructure/api/product-api.service';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 
@@ -11,14 +14,42 @@ export class ProductListComponent implements OnInit {
   products: ProductBackend[] = [];
   chargement = false;
 
+  // Modal de confirmation de suppression
   modalVisible = false;
   modalLoading = false;
   produitASupprimer: { id: string; nom: string } | null = null;
 
+  // Modal de sélection de catégorie
+  showCategoryModal = false;
+
   constructor(
     public productApi: ProductApiService,
-    private toast: ToastService
+    private toast: ToastService,
+    private router: Router
   ) {}
+
+  /**
+   * Ouvre la modal de sélection de catégorie pour un nouveau produit.
+   */
+  openNewProductModal(): void {
+    this.showCategoryModal = true;
+  }
+
+  /**
+   * Callback appelé quand l'admin sélectionne une catégorie dans la modal.
+   * Navigue vers le formulaire de création avec la catégorie pré-remplie.
+   */
+  onCategorySelected(categoryId: string): void {
+    this.showCategoryModal = false;
+    this.router.navigate(['/admin/products/new'], { queryParams: { categoryId } });
+  }
+
+  /**
+   * Ferme la modal de sélection sans choisir de catégorie.
+   */
+  onCategoryModalClosed(): void {
+    this.showCategoryModal = false;
+  }
 
   ngOnInit(): void {
     this.chargerProduits();

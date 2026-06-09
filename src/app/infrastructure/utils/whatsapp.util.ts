@@ -1,62 +1,19 @@
-import { CartItem } from '../../domain/models/cart-item.model';
-
-export type DeliveryOption = 'TODAY' | 'TOMORROW';
+/**
+ * @file    whatsapp.util.ts
+ * @change  [WHATSAPP] Paramétrage du numéro, window.location.href pour fiabilité - 2026-06-07
+ */
 
 export class WhatsAppUtil {
-  private static readonly PHONE_NUMBER = '33152778548';
-
-  static generateOrderMessage(
-    items: CartItem[],
-    total: number,
-    deliveryOption: DeliveryOption,
-    notes?: string
-  ): string {
-    const lines: string[] = [
-      'Bonjour BabyShop, je souhaite commander :',
-      '',
-    ];
-
-    items.forEach(item => {
-      lines.push(
-        `- ${item.product.name} x${item.quantity} — ${(item.product.price * item.quantity).toFixed(2)} FCFA`
-      );
-    });
-
-    lines.push('');
-    lines.push(`Total : ${total.toFixed(2)} FCFA`);
-    lines.push(`Nom : ${notes || ''}`);
-    lines.push(`Email : ${notes || ''}`);
-
-    return lines.join('\n');
-  }
-
-  static generateOrderMessageWithClient(
-    items: { productName: string; quantity: number; unitPrice: number }[],
-    total: number,
-    clientName: string,
-    clientEmail: string
-  ): string {
-    const lines: string[] = [
-      'Bonjour BabyShop, je souhaite commander :',
-      '',
-    ];
-
-    items.forEach(item => {
-      lines.push(
-        `- ${item.productName} x${item.quantity} — ${item.unitPrice} FCFA`
-      );
-    });
-
-    lines.push('');
-    lines.push(`Total : ${total.toFixed(2)} FCFA`);
-    lines.push(`Nom : ${clientName}`);
-    lines.push(`Email : ${clientEmail}`);
-
-    return lines.join('\n');
-  }
-
-  static openWhatsApp(message: string): void {
+  /**
+   * Ouvre WhatsApp (mobile app ou web) avec un message pré-rempli.
+   * Utilise window.location.href pour garantir la redirection (pas de fenêtre
+   * que l'utilisateur pourrait fermer).
+   *
+   * @param message      Texte du message (non encodé)
+   * @param phoneNumber  Numéro au format international, sans '+' (ex: 2250152778548)
+   */
+  static openWhatsApp(message: string, phoneNumber: string): void {
     const encoded = encodeURIComponent(message);
-    window.open(`https://wa.me/${this.PHONE_NUMBER}?text=${encoded}`, '_blank');
+    window.location.href = `https://wa.me/${phoneNumber}?text=${encoded}`;
   }
 }

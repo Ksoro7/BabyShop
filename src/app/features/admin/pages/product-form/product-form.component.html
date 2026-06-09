@@ -44,7 +44,7 @@
           <select id="categoryId" formControlName="categoryId" class="form-control"
                   [class.invalid]="soumis && f['categoryId'].errors">
             <option value="">Sélectionner une catégorie</option>
-            <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+            <option *ngFor="let cat of flatCategories" [value]="cat.id">{{ cat.label }}</option>
           </select>
           <span class="error-msg" *ngIf="soumis && f['categoryId'].errors?.['required']">La catégorie est obligatoire</span>
         </div>

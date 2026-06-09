@@ -1,17 +1,21 @@
 import { Injectable, Injector } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { catchError, map, mergeMap, tap } from 'rxjs/operators';
+import { catchError, map, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { TokenStorageService } from './token-storage.service';
 import { AuthStateService } from './auth-state.service';
 import { CartService } from './cart.service';
 
+/**
+ * @change [WELCOME-DISCOUNT] Ajout welcomeDiscountCode optionnel - 2026-06-08
+ */
 export interface AuthResponse {
   token: string;
   refreshToken: string;
   role: string;
   email: string;
+  welcomeDiscountCode?: string;
 }
 
 export interface TokenPayload {
@@ -28,6 +32,7 @@ export interface UtilisateurConnecte {
   email: string;
   nom: string;
   role: string;
+  welcomeDiscountCode?: string;
 }
 
 export interface AuthState {
@@ -36,10 +41,14 @@ export interface AuthState {
   estAdmin: boolean;
 }
 
+/**
+ * @change [WELCOME-DISCOUNT] Ajout welcomeDiscountCode dans le résultat - 2026-06-08
+ */
 export interface InscriptionResult {
   success: boolean;
   message?: string;
   champs?: Record<string, string>;
+  welcomeDiscountCode?: string;
 }
 
 export interface LoginResult {
@@ -96,11 +105,19 @@ export class AuthService {
 
   connexion(email: string, motDePasse: string): Observable<LoginResult> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, { email, password: motDePasse }).pipe(
-      tap(reponse => this.gererSession(reponse)),
-      mergeMap(() => this.cartService.mergeLocalCart().pipe(
-        map(() => ({ success: true })),
-        catchError(() => of({ success: true }))
-      )),
+      tap(reponse => {
+        this.gererSession(reponse);
+        // Fusion asynchrone en arrière-plan sans bloquer la connexion
+        this.cartService.mergeLocalCart().subscribe({
+          error: () => {
+            // Erreur silencieuse - le panier local sera conservé
+            if (!environment.production) {
+              console.warn('Erreur lors de la fusion du panier local');
+            }
+          }
+        });
+      }),
+      map(() => ({ success: true })),
       catchError((err) => {
         if (err.status === 401) {
           return of({ success: false, message: 'Email ou mot de passe incorrect' });
@@ -110,10 +127,16 @@ export class AuthService {
     );
   }
 
+  /**
+   * @change [WELCOME-DISCOUNT] Retourne welcomeDiscountCode après inscription - 2026-06-08
+   */
   inscription(data: { firstName: string; lastName: string; email: string; password: string }): Observable<InscriptionResult> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/register`, data).pipe(
       tap(reponse => this.gererSession(reponse)),
-      map(() => ({ success: true })),
+      map(reponse => ({
+        success: true,
+        welcomeDiscountCode: reponse.welcomeDiscountCode || undefined,
+      })),
       catchError((err) => {
         if (err.status === 409) {
           return of({
@@ -194,6 +217,9 @@ export class AuthService {
     }
   }
 
+  /**
+   * @change [WELCOME-DISCOUNT] Capture welcomeDiscountCode pour l'état utilisateur - 2026-06-08
+   */
   gererSession(reponse: AuthResponse): void {
     this.tokenStorage.setTokens(reponse.token, reponse.refreshToken);
 
@@ -202,7 +228,13 @@ export class AuthService {
     const nom = reponse.email.split('@')[0];
 
     this._etat.next({
-      utilisateur: { id, email: reponse.email, nom, role: reponse.role },
+      utilisateur: {
+        id,
+        email: reponse.email,
+        nom,
+        role: reponse.role,
+        welcomeDiscountCode: reponse.welcomeDiscountCode || undefined,
+      },
       estConnecte: true,
       estAdmin: reponse.role === 'ADMIN',
     });

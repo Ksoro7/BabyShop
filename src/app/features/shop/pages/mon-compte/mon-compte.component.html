@@ -1,0 +1,45 @@
+<div class="mon-compte-page">
+  <div class="mc-card">
+    <div class="mc-header">
+      <h1>🎁 Mon code de bienvenue</h1>
+    </div>
+
+    <!-- Chargement -->
+    <div class="mc-loading" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Chargement...</p>
+    </div>
+
+    <!-- Erreur silencieuse -->
+    <div class="mc-empty" *ngIf="!loading && error">
+      <p>Impossible de charger votre code de bienvenue.</p>
+    </div>
+
+    <!-- Aucun code disponible -->
+    <div class="mc-empty" *ngIf="!loading && !error && discount && !discount.discountCode">
+      <p>Vous n'avez pas de code de bienvenue disponible.</p>
+    </div>
+
+    <!-- Code disponible (non utilisé) -->
+    <div class="mc-code-dispo" *ngIf="!loading && discount?.discountCode && !discount?.isUsed">
+      <div class="mc-code-text">{{ discount!.discountCode }}</div>
+      <button class="btn-copy" (click)="copierCode(discount!.discountCode!)">📋 Copier le code</button>
+
+      <div class="mc-badge mc-badge-dispo">✅ Disponible</div>
+
+      <p class="mc-info">-10% sur votre première commande</p>
+      <p class="mc-expiry" *ngIf="discount?.validUntil">
+        Valable jusqu'au {{ formatDate(discount!.validUntil) }}
+      </p>
+    </div>
+
+    <!-- Code déjà utilisé -->
+    <div class="mc-code-utilise" *ngIf="!loading && discount?.discountCode && discount?.isUsed">
+      <div class="mc-code-text mc-code-text-used">{{ discount!.discountCode }}</div>
+
+      <div class="mc-badge mc-badge-used">✓ Déjà utilisé</div>
+    </div>
+
+    <a routerLink="/" class="btn-retour-boutique">&larr; Retour à la boutique</a>
+  </div>
+</div>

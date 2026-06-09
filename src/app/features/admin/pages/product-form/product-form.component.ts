@@ -17,7 +17,8 @@ export class ProductFormComponent implements OnInit {
   form: FormGroup;
   isEditMode = false;
   productId: string | null = null;
-  categories: Category[] = [];
+  /** Liste plate des catégories pour le <select> (racines + enfants indentés). */
+  flatCategories: { id: string; label: string }[] = [];
   soumis = false;
   chargement = false;
   imageFile: File | null = null;
@@ -48,8 +49,27 @@ export class ProductFormComponent implements OnInit {
     this.productId = this.route.snapshot.paramMap.get('id');
     this.isEditMode = !!this.productId;
 
-    this.categoryApi.getAll().subscribe({
-      next: (data) => this.categories = data,
+    // Utilise getTree() pour obtenir la hiérarchie, puis aplatit avec indentation
+    this.categoryApi.getTree().subscribe({
+      next: (roots) => {
+        this.flatCategories = [];
+        for (const root of roots) {
+          this.flatCategories.push({ id: root.id, label: root.name });
+          if (root.children && root.children.length > 0) {
+            for (const child of root.children) {
+              this.flatCategories.push({ id: child.id, label: '  └─ ' + child.name });
+            }
+          }
+        }
+        // Pré-remplit la catégorie si un categoryId est passé en queryParam
+        const preselectedCategoryId = this.route.snapshot.queryParamMap.get('categoryId');
+        if (preselectedCategoryId && !this.isEditMode) {
+          const match = this.flatCategories.find(c => c.id === preselectedCategoryId);
+          if (match) {
+            this.form.patchValue({ categoryId: preselectedCategoryId });
+          }
+        }
+      },
       error: () => this.toast.show('Erreur chargement catégories', 'error')
     });
 

@@ -17,10 +17,9 @@
 }
 
 .logo {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -1px;
-  text-transform: uppercase;
+  height: 56px;
+  width: auto;
+  display: block;
 }
 
 .nav-links {

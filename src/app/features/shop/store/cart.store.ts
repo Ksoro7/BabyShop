@@ -167,27 +167,37 @@ export class CartStore {
     this._etat.next({ ...etat, optionLivraison: option });
   }
 
-  appliquerCodePromo(code: string): void {
+  /**
+   * Valide et applique un code promo côté store.
+   * Retourne l'Observable pour permettre au caller (checkout)
+   * de réagir à la réponse sans setTimeout.
+   * Les toasts sont conservés dans le tap() pour feedback immédiat.
+   *
+   * @change [WELCOME-DISCOUNT] Retourne Observable au lieu de void - 2026-06-08
+   */
+  appliquerCodePromo(code: string): Observable<PromoValidationResponse> {
     const etat = this._etat.getValue();
     const sousTotal = etat.articles.reduce((s, a) => s + a.produit.price * a.quantite, 0);
 
-    this.promoApi.validerCode({ code, montantPanier: sousTotal }).subscribe({
-      next: (res: PromoValidationResponse) => {
-        if (res.valide) {
-          this._etat.next({
-            ...etat,
-            codePromo: code.toUpperCase(),
-            montantRemise: res.remise,
-          });
-          this.toast.show(res.message, 'success');
-        } else {
-          this.toast.show(res.message, 'error');
+    return this.promoApi.validerCode({ code, montantPanier: sousTotal }).pipe(
+      tap({
+        next: (res: PromoValidationResponse) => {
+          if (res.valide) {
+            this._etat.next({
+              ...etat,
+              codePromo: code.toUpperCase(),
+              montantRemise: res.remise,
+            });
+            this.toast.show(res.message, 'success');
+          } else {
+            this.toast.show(res.message, 'error');
+          }
+        },
+        error: () => {
+          this.toast.show('Service indisponible, réessayez', 'error');
         }
-      },
-      error: () => {
-        this.toast.show('Service indisponible, réessayez', 'error');
-      }
-    });
+      })
+    );
   }
 
   supprimerCodePromo(): void {
@@ -202,5 +212,21 @@ export class CartStore {
     if (this.auth.estConnecte) {
       this.shopCartApi.clearCart().subscribe();
     }
+  }
+
+  /**
+   * Retourne les données du panier formatées pour POST /api/orders.
+   * Format attendu : { productQuantities: { [productId]: quantity }, discountCode }.
+   */
+  getOrderPayload(): { productQuantities: Record<string, number>; discountCode: string | null } {
+    const etat = this._etat.getValue();
+    const productQuantities: Record<string, number> = {};
+    for (const article of etat.articles) {
+      productQuantities[article.produit.id] = article.quantite;
+    }
+    return {
+      productQuantities,
+      discountCode: etat.codePromo || null,
+    };
   }
 }

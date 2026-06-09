@@ -15,6 +15,7 @@ import { PromotionsComponent } from './pages/promotions/promotions.component';
 import { MediaComponent } from './pages/media/media.component';
 import { CartListComponent } from './pages/cart-list/cart-list.component';
 import { CartDetailComponent } from './pages/cart-detail/cart-detail.component';
+import { CategorySelectModalComponent } from './pages/category-select-modal/category-select-modal.component';
 
 @NgModule({
   declarations: [
@@ -29,6 +30,7 @@ import { CartDetailComponent } from './pages/cart-detail/cart-detail.component';
     MediaComponent,
     CartListComponent,
     CartDetailComponent,
+    CategorySelectModalComponent,
   ],
   imports: [
     CommonModule,

@@ -35,15 +35,10 @@
 }
 
 .logo {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -1px;
-  text-transform: uppercase;
-  margin-bottom: 24px;
-  background: linear-gradient(135deg, #e91e63, #9c27b0);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  height: 56px;
+  width: auto;
+  display: block;
+  margin: 0 auto 24px;
 }
 
 .login-header h1 {
@@ -254,4 +249,11 @@
 
 .btn-retour:hover {
   color: #e91e63;
+}
+
+@media (max-width: 768px) {
+  .login-page { padding: 12px; }
+  .login-card { padding: 32px 20px; }
+  .login-header h1 { font-size: 20px; }
+  .form-groupe input { font-size: 16px; }
 }
