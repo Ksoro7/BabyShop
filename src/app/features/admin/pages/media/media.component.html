@@ -1,0 +1,21 @@
+<div class="page">
+  <header class="dash-header">
+    <div>
+      <h1>Médias</h1>
+      <span class="dash-count">{{ (media$ | async)?.length }} fichiers</span>
+    </div>
+  </header>
+
+  <div class="media-grid">
+    <div class="media-item" *ngFor="let item of media$ | async">
+      <div class="media-preview">
+        <img [src]="item.url" [alt]="item.productName" (error)="$any($event.target).src='assets/placeholder.png'">
+        <button class="media-delete" (click)="deleteMedia(item.id, item.productName)">✕</button>
+      </div>
+      <div class="media-info">
+        <span class="media-name">{{ item.productName }}</span>
+        <span class="media-meta">{{ item.type }}</span>
+      </div>
+    </div>
+  </div>
+</div>

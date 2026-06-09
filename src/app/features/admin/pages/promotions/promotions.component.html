@@ -1,0 +1,123 @@
+<div class="page">
+  <header class="dash-header">
+    <div>
+      <h1>Promotions</h1>
+      <span class="dash-count">{{ (promotions$ | async)?.length }} codes promo</span>
+    </div>
+  </header>
+
+  <div class="dash-card promo-form-card">
+    <h3>{{ editing ? 'Modifier le code' : 'Ajouter un code promo' }}</h3>
+    <form (ngSubmit)="savePromotion()" class="promo-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="code">Code</label>
+          <input id="code" type="text" [(ngModel)]="formCode" name="code" placeholder="ex: SAVE20" required>
+        </div>
+        <div class="form-group">
+          <label for="type">Type</label>
+          <select id="type" [(ngModel)]="formType" name="type">
+            <option value="percentage">Pourcentage</option>
+            <option value="fixed">Montant fixe (FCFA)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="valeur">{{ formType === 'percentage' ? 'Réduction (%)' : 'Réduction (FCFA)' }}</label>
+          <input id="valeur" type="number" [(ngModel)]="formValeur" name="valeur" min="1" required>
+        </div>
+        <div class="form-group">
+          <label for="minAchat">Min. achat (FCFA)</label>
+          <input id="minAchat" type="number" [(ngModel)]="formMinAchat" name="minAchat" min="0" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label for="dateDebut">Début</label>
+          <input id="dateDebut" type="date" [(ngModel)]="formDateDebut" name="dateDebut">
+        </div>
+        <div class="form-group">
+          <label for="dateExpiration">Expiration</label>
+          <input id="dateExpiration" type="date" [(ngModel)]="formDateExpiration" name="dateExpiration">
+        </div>
+        <div class="form-group">
+          <label for="maxUses">Quota max</label>
+          <input id="maxUses" type="number" [(ngModel)]="formMaxUses" name="maxUses" min="1" placeholder="Illimité">
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" [(ngModel)]="formUniqueUser" name="uniqueUser">
+            Unique par client
+          </label>
+        </div>
+        <div class="form-group form-action">
+          <label>&nbsp;</label>
+          <div class="btn-group">
+            <button type="submit" class="btn-primary">{{ editing ? 'Modifier' : 'Ajouter' }}</button>
+            <button type="button" class="btn-secondary" *ngIf="editing" (click)="resetForm()">Annuler</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="dash-card">
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Réduction</th>
+          <th>Min. achat</th>
+          <th>Utilisations</th>
+          <th>Unique</th>
+          <th>Expire le</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let promo of promotions$ | async">
+          <td class="promo-code">{{ promo.code }}</td>
+          <td>{{ promo.type === 'percentage' ? promo.valeur + '%' : (promo.valeur | prixFcfa) }}</td>
+          <td>{{ promo.montantMinAchat ? (promo.montantMinAchat | prixFcfa) : '-' }}</td>
+          <td>{{ promo.nbUtilisations }}<span *ngIf="promo.nbMaxUtilisations"> / {{ promo.nbMaxUtilisations }}</span></td>
+          <td>{{ promo.usageUniqueParUser ? 'Oui' : 'Non' }}</td>
+          <td>{{ promo.dateExpiration | date:'dd/MM/yyyy' }}</td>
+          <td>
+            <span class="status-badge" [class.actif]="promo.actif" [class.inactif]="!promo.actif">
+              {{ promo.actif ? 'Actif' : 'Inactif' }}
+            </span>
+          </td>
+          <td class="actions-cell">
+            <button (click)="editPromo(promo)" class="action-link">Modifier</button>
+            <button (click)="toggleActif(promo)" class="action-link">
+              {{ promo.actif ? 'Désactiver' : 'Activer' }}
+            </button>
+            <button (click)="voirUsages(promo)" class="action-link">Usages</button>
+            <button (click)="deletePromotion(promo.id)" class="action-link danger">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dash-card" *ngIf="showUsages && usages.length">
+    <h3>Historique des utilisations</h3>
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Commande</th>
+          <th>Remise</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of usages">
+          <td>{{ u.userEmail }}</td>
+          <td>{{ u.orderId ? (u.orderId | slice:0:8) + '...' : '-' }}</td>
+          <td>{{ u.montantRemise | prixFcfa }}</td>
+          <td>{{ u.usedAt | date:'dd/MM/yyyy HH:mm' }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <button class="btn-secondary" (click)="showUsages = false">Fermer</button>
+  </div>
+</div>

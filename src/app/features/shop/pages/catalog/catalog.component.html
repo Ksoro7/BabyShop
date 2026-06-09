@@ -1,0 +1,67 @@
+<div class="catalog-page">
+
+  <header class="catalog-header">
+    <div class="logo-small">BABYSHOP</div>
+    <div class="header-actions">
+      <a routerLink="/" class="back-link">Accueil</a>
+      <a routerLink="/checkout" class="cart-link">Panier</a>
+    </div>
+  </header>
+
+  <div class="catalog-layout">
+
+    <aside class="filter-sidebar">
+      <div class="filter-section">
+        <label class="filter-label">Rechercher</label>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Rechercher un produit..."
+          (input)="onSearch($any($event.target).value)"
+        />
+      </div>
+    </aside>
+
+    <main class="product-grid">
+
+      <div class="grid-header">
+        <h2>Produits</h2>
+        <span class="product-count" *ngIf="(products$ | async) as products">
+          {{ products.length }} produits
+        </span>
+      </div>
+
+      <ng-container *ngIf="(products$ | async) as products">
+        <div class="loader" *ngIf="(isLoading$ | async)">
+          <p>Chargement...</p>
+        </div>
+
+        <div class="grid-empty" *ngIf="!products.length && !(isLoading$ | async)">
+          <p>Aucun produit trouvé.</p>
+        </div>
+
+        <div class="grid" *ngIf="products.length > 0">
+          <div class="product-cell" *ngFor="let product of products">
+            <a [routerLink]="['/product', product.id]" class="product-link">
+              <div class="product-image">
+                <img [appLazyImg]="product.imageUrl" [alt]="product.name">
+              </div>
+              <div class="product-details">
+                <h3 class="product-name">{{ product.name }}</h3>
+                <span class="product-price">{{ product.price | prixFcfa }}</span>
+                <span class="stock-badge-sm"
+                      [class.rupture]="product.stockQty === 0"
+                      [class.low]="product.stockQty > 0 && product.stockQty <= 10"
+                      *ngIf="product.stockQty <= 10">
+                  {{ product.stockQty === 0 ? 'Rupture' : 'Stock faible' }}
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </ng-container>
+
+    </main>
+
+  </div>
+</div>

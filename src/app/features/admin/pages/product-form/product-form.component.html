@@ -1,0 +1,86 @@
+<div class="page">
+  <header class="dash-header">
+    <div>
+      <h1>{{ isEditMode ? 'Modifier le produit' : 'Nouveau produit' }}</h1>
+    </div>
+    <a routerLink="/admin/products" class="btn-outline">← Retour</a>
+  </header>
+
+  <div class="dash-card form-card">
+    <form [formGroup]="form" (ngSubmit)="enregistrer()" class="product-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="name">Nom du produit *</label>
+          <input id="name" type="text" formControlName="name" class="form-control"
+                 [class.invalid]="soumis && f['name'].errors" (input)="onNomChange()">
+          <span class="error-msg" *ngIf="soumis && f['name'].errors?.['required']">Le nom est obligatoire</span>
+        </div>
+
+        <div class="form-group">
+          <label for="sku">SKU / Référence *</label>
+          <input id="sku" type="text" formControlName="sku" class="form-control"
+                 [class.invalid]="soumis && f['sku'].errors"
+                 [readonly]="isEditMode">
+          <span class="error-msg" *ngIf="soumis && f['sku'].errors?.['required']">Le SKU est obligatoire</span>
+        </div>
+
+        <div class="form-group">
+          <label for="price">Prix (FCFA) *</label>
+          <input id="price" type="number" step="0.01" formControlName="price" class="form-control"
+                 [class.invalid]="soumis && f['price'].errors">
+          <span class="error-msg" *ngIf="soumis && f['price'].errors?.['required']">Le prix est obligatoire</span>
+          <span class="error-msg" *ngIf="soumis && f['price'].errors?.['min']">Le prix doit être positif</span>
+        </div>
+
+        <div class="form-group">
+          <label for="stockQty">Quantité en stock *</label>
+          <input id="stockQty" type="number" formControlName="stockQty" class="form-control"
+                 [class.invalid]="soumis && f['stockQty'].errors">
+          <span class="error-msg" *ngIf="soumis && f['stockQty'].errors?.['required']">Le stock est obligatoire</span>
+        </div>
+
+        <div class="form-group">
+          <label for="categoryId">Catégorie *</label>
+          <select id="categoryId" formControlName="categoryId" class="form-control"
+                  [class.invalid]="soumis && f['categoryId'].errors">
+            <option value="">Sélectionner une catégorie</option>
+            <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+          </select>
+          <span class="error-msg" *ngIf="soumis && f['categoryId'].errors?.['required']">La catégorie est obligatoire</span>
+        </div>
+
+        <div class="form-group">
+          <label>Produit actif</label>
+          <div class="toggle-group">
+            <label class="toggle">
+              <input type="checkbox" formControlName="isActive">
+              <span class="toggle-slider"></span>
+            </label>
+            <span>{{ form.get('isActive')?.value ? 'Actif' : 'Inactif' }}</span>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="description">Description</label>
+          <textarea id="description" formControlName="description" class="form-control" rows="4"></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="image">Image principale</label>
+          <input id="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml" (change)="onFileChange($event)" class="form-control">
+          <p *ngIf="imageError" style="color: red; font-size: 12px; margin-top: 4px">{{ imageError }}</p>
+          <div *ngIf="imagePreview" style="margin-top: 8px">
+            <img [src]="imagePreview" alt="Preview" style="max-width: 200px; max-height: 200px; border-radius: 8px; object-fit: cover">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" routerLink="/admin/products" class="btn-outline">Annuler</button>
+        <button type="submit" class="btn-primary" [disabled]="chargement">
+          {{ chargement ? 'Enregistrement...' : (isEditMode ? 'Modifier' : 'Créer') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

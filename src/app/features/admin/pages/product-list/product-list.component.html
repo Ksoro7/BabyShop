@@ -1,0 +1,69 @@
+<app-confirm-modal
+  [visible]="modalVisible"
+  [title]="'Supprimer le produit'"
+  [message]="'Êtes-vous sûr de vouloir supprimer « ' + (produitASupprimer?.nom || '') + ' » ? Cette action peut être annulée dans les secondes qui suivent.'"
+  [confirmLabel]="'Supprimer'"
+  [cancelLabel]="'Annuler'"
+  [loading]="modalLoading"
+  (confirm)="confirmerSuppression()"
+  (cancel)="fermerModal()"
+></app-confirm-modal>
+
+<div class="page">
+  <header class="dash-header">
+    <div>
+      <h1>Produits</h1>
+      <span class="dash-count">{{ products.length }} articles</span>
+    </div>
+    <a routerLink="/admin/products/new" class="btn-primary">+ Nouveau produit</a>
+  </header>
+
+  <app-spinner *ngIf="chargement" text="Chargement des produits..."></app-spinner>
+
+  <div class="dash-card" *ngIf="!chargement">
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Nom</th>
+          <th>Catégorie</th>
+          <th>Prix</th>
+          <th>Stock</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let product of products">
+          <td>
+            <img [src]="product.mediaList.length ? productApi.getImageUrl(product.mediaList[0].url) : 'assets/placeholder.png'" [alt]="product.name" class="product-thumb">
+          </td>
+          <td class="product-name">{{ product.name }}</td>
+          <td>{{ product.category.name || '-' }}</td>
+          <td>{{ product.price | prixFcfa }}</td>
+          <td>
+            <span class="stock-badge"
+                  [class.rupture]="product.stockQty === 0"
+                  [class.low]="product.stockQty > 0 && product.stockQty <= 10"
+                  [class.disponible]="product.stockQty > 10">
+              <ng-container [ngSwitch]="true">
+                <ng-container *ngSwitchCase="product.stockQty === 0">Rupture</ng-container>
+                <ng-container *ngSwitchCase="product.stockQty <= 10">Stock faible ({{ product.stockQty }})</ng-container>
+                <ng-container *ngSwitchDefault>Disponible ({{ product.stockQty }})</ng-container>
+              </ng-container>
+            </span>
+          </td>
+          <td>
+            <span class="status-badge" [class.actif]="product.isActive" [class.inactif]="!product.isActive">
+              {{ product.isActive ? 'Actif' : 'Inactif' }}
+            </span>
+          </td>
+          <td>
+            <a [routerLink]="['/admin/products', product.id, 'edit']" class="action-link">Modifier</a>
+            <button (click)="ouvrirModalSuppression(product.id, product.name)" class="action-link danger">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

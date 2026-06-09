@@ -1,0 +1,169 @@
+<div class="login-page">
+  <div class="login-card">
+
+    <div class="login-header">
+      <div class="logo">BABYSHOP</div>
+      <h1>{{ modeInscription ? 'Créer un compte' : 'Connexion' }}</h1>
+      <p>{{ modeInscription ? 'Créez votre compte pour commencer vos achats' : 'Connectez-vous pour accéder à votre espace' }}</p>
+    </div>
+
+    <!-- Popup Loader -->
+    <div class="popup-loader" *ngIf="chargement">
+      <div class="popup-content">
+        <div class="popup-spinner"></div>
+        <p class="popup-texte">{{ modeInscription ? 'Création de votre compte...' : 'Connexion en cours...' }}</p>
+      </div>
+    </div>
+
+    <!-- Formulaire de Connexion -->
+    <form *ngIf="!modeInscription" [formGroup]="formConnexion" (ngSubmit)="seConnecter()" class="login-form" [class.blur]="chargement">
+      <div class="form-groupe">
+        <label for="email">Adresse email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="ex : jean.dupont@email.com"
+          autocomplete="email"
+          [attr.disabled]="chargement ? true : null"
+          [class.invalide]="c['email'].invalid && c['email'].touched"
+        />
+        <span class="erreur" *ngIf="c['email'].invalid && c['email'].touched">
+          <span *ngIf="c['email'].errors?.['required']">L'adresse email est obligatoire.</span>
+          <span *ngIf="c['email'].errors?.['email']">Veuillez saisir une adresse email valide.</span>
+        </span>
+      </div>
+
+      <div class="form-groupe">
+        <label for="motDePasse">Mot de passe</label>
+        <div class="input-oeil">
+          <input
+            id="motDePasse"
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="motDePasse"
+            placeholder="Votre mot de passe"
+            autocomplete="current-password"
+            [attr.disabled]="chargement ? true : null"
+            [class.invalide]="c['motDePasse'].invalid && c['motDePasse'].touched"
+          />
+          <button type="button" class="btn-oeil" (click)="showPassword = !showPassword" tabindex="-1" [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+            <svg *ngIf="!showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg *ngIf="showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+        <span class="erreur" *ngIf="c['motDePasse'].invalid && c['motDePasse'].touched">
+          <span *ngIf="c['motDePasse'].errors?.['required']">Le mot de passe est obligatoire.</span>
+        </span>
+      </div>
+
+      <button type="submit" class="btn-connexion" [disabled]="chargement || formConnexion.invalid">
+        <span *ngIf="chargement" class="spinner"></span>
+        {{ chargement ? 'Connexion en cours...' : 'Se connecter' }}
+      </button>
+
+      <p class="basculer" (click)="basculerMode()">
+        Pas encore de compte ? <a>Créez-en un</a>
+      </p>
+    </form>
+
+    <!-- Formulaire d'Inscription -->
+    <form *ngIf="modeInscription" [formGroup]="formInscription" (ngSubmit)="sInscrire()" class="login-form" [class.blur]="chargement">
+      <div class="form-groupe">
+        <label for="firstName">Prénom</label>
+        <input
+          id="firstName"
+          type="text"
+          formControlName="firstName"
+          placeholder="ex : Jean"
+          autocomplete="given-name"
+          [attr.disabled]="chargement ? true : null"
+          [class.invalide]="i['firstName'].invalid && i['firstName'].touched"
+        />
+        <span class="erreur" *ngIf="i['firstName'].invalid && i['firstName'].touched">
+          <span *ngIf="i['firstName'].errors?.['required']">Le prénom est obligatoire.</span>
+          <span *ngIf="i['firstName'].errors?.['minlength']">Le prénom doit contenir au moins 2 caractères.</span>
+        </span>
+        <span class="erreur" *ngIf="i['firstName'].errors?.['backend']">
+          {{ i['firstName'].errors?.['backend'] }}
+        </span>
+      </div>
+
+      <div class="form-groupe">
+        <label for="lastName">Nom</label>
+        <input
+          id="lastName"
+          type="text"
+          formControlName="lastName"
+          placeholder="ex : Dupont"
+          autocomplete="family-name"
+          [attr.disabled]="chargement ? true : null"
+          [class.invalide]="i['lastName'].invalid && i['lastName'].touched"
+        />
+        <span class="erreur" *ngIf="i['lastName'].invalid && i['lastName'].touched">
+          <span *ngIf="i['lastName'].errors?.['required']">Le nom est obligatoire.</span>
+          <span *ngIf="i['lastName'].errors?.['minlength']">Le nom doit contenir au moins 2 caractères.</span>
+        </span>
+        <span class="erreur" *ngIf="i['lastName'].errors?.['backend']">
+          {{ i['lastName'].errors?.['backend'] }}
+        </span>
+      </div>
+
+      <div class="form-groupe">
+        <label for="emailIns">Adresse email</label>
+        <input
+          id="emailIns"
+          type="email"
+          formControlName="email"
+          placeholder="ex : jean.dupont@email.com"
+          autocomplete="email"
+          [attr.disabled]="chargement ? true : null"
+          [class.invalide]="i['email'].invalid && i['email'].touched"
+        />
+        <span class="erreur" *ngIf="i['email'].invalid && i['email'].touched">
+          <span *ngIf="i['email'].errors?.['required']">L'adresse email est obligatoire.</span>
+          <span *ngIf="i['email'].errors?.['email']">Veuillez saisir une adresse email valide.</span>
+        </span>
+        <span class="erreur" *ngIf="i['email'].errors?.['backend']">
+          {{ i['email'].errors?.['backend'] }}
+        </span>
+      </div>
+
+      <div class="form-groupe">
+        <label for="motDePasseIns">Mot de passe</label>
+        <div class="input-oeil">
+          <input
+            id="motDePasseIns"
+            [type]="showPasswordIns ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Au moins 8 caractères"
+            autocomplete="new-password"
+            [attr.disabled]="chargement ? true : null"
+            [class.invalide]="i['password'].invalid && i['password'].touched"
+          />
+          <button type="button" class="btn-oeil" (click)="showPasswordIns = !showPasswordIns" tabindex="-1" [attr.aria-label]="showPasswordIns ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+            <svg *ngIf="!showPasswordIns" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg *ngIf="showPasswordIns" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+        <span class="erreur" *ngIf="i['password'].invalid && i['password'].touched">
+          <span *ngIf="i['password'].errors?.['required']">Le mot de passe est obligatoire.</span>
+          <span *ngIf="i['password'].errors?.['minlength']">Le mot de passe doit contenir au moins 8 caractères.</span>
+        </span>
+        <span class="erreur" *ngIf="i['password'].errors?.['backend']">
+          {{ i['password'].errors?.['backend'] }}
+        </span>
+      </div>
+
+      <button type="submit" class="btn-connexion" [disabled]="chargement || formInscription.invalid">
+        <span *ngIf="chargement" class="spinner"></span>
+        {{ chargement ? 'Inscription en cours...' : 'Créer mon compte' }}
+      </button>
+
+      <p class="basculer" (click)="basculerMode()">
+        Déjà un compte ? <a>Connectez-vous</a>
+      </p>
+    </form>
+
+    <a routerLink="/" class="btn-retour">&larr; Retour à la boutique</a>
+  </div>
+</div>

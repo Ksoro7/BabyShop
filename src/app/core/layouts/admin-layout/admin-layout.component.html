@@ -1,0 +1,34 @@
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">BABYSHOP</div>
+    <nav class="sidebar-nav">
+      <a routerLink="/admin/dashboard" routerLinkActive="active">
+        <span>📊</span> Tableau de bord
+      </a>
+      <a routerLink="/admin/products" routerLinkActive="active">
+        <span>📦</span> Produits
+      </a>
+      <a routerLink="/admin/orders" routerLinkActive="active">
+        <span>📋</span> Commandes
+      </a>
+      <a routerLink="/admin/paniers" routerLinkActive="active">
+        <span>🛒</span> Paniers
+      </a>
+      <a routerLink="/admin/inventory" routerLinkActive="active">
+        <span>📈</span> Stocks
+      </a>
+      <a routerLink="/admin/promotions" routerLinkActive="active">
+        <span>🏷️</span> Promotions
+      </a>
+      <a routerLink="/admin/media" routerLinkActive="active">
+        <span>🖼️</span> Médias
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a routerLink="/">← Retour à la boutique</a>
+    </div>
+  </aside>
+  <main class="admin-main">
+    <router-outlet></router-outlet>
+  </main>
+</div>

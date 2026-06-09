@@ -1,0 +1,87 @@
+<div class="page" *ngIf="order">
+  <header class="dash-header">
+    <div>
+      <h1>Commande {{ order.id | slice:0:8 }}...</h1>
+      <span class="dash-subtle">Créée le {{ order.createdAt | date:'dd/MM/yyyy' }}</span>
+    </div>
+    <a routerLink="/admin/orders" class="btn-secondary">← Retour</a>
+  </header>
+
+  <div class="detail-grid">
+    <div class="dash-card">
+      <h3>Information client</h3>
+      <div class="info-row">
+        <span class="info-label">Nom</span>
+        <span class="info-value">{{ order.customerName }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Email</span>
+        <span class="info-value">{{ order.customerEmail }}</span>
+      </div>
+      <div class="info-row" *ngIf="order.customerPhone">
+        <span class="info-label">Téléphone</span>
+        <span class="info-value">{{ order.customerPhone }}</span>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <h3>Récapitulatif</h3>
+      <div class="info-row">
+        <span class="info-label">Sous-total</span>
+        <span class="info-value">{{ order.subtotal | prixFcfa }}</span>
+      </div>
+      <div class="info-row" *ngIf="order.discount > 0">
+        <span class="info-label">Remise</span>
+        <span class="info-value discount">-{{ order.discount | prixFcfa }}</span>
+      </div>
+      <div class="info-row total-row">
+        <span class="info-label">Total</span>
+        <span class="info-value">{{ order.total | prixFcfa }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Statut</span>
+        <span class="status-badge" [class]="order.status.toLowerCase()">{{ getStatusLabel(order.status) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-card items-card">
+    <h3>Articles ({{ order.items.length }})</h3>
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Produit</th>
+          <th>Prix unit.</th>
+          <th>Qté</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of order.items">
+          <td class="item-cell">
+            <img *ngIf="item.productImage" [src]="item.productImage" alt="" class="item-thumb"
+                 (error)="$any($event.target).style.display='none'">
+            {{ item.productName }}
+          </td>
+          <td>{{ item.unitPrice | prixFcfa }}</td>
+          <td>{{ item.quantity }}</td>
+          <td class="item-total">{{ item.subtotal | prixFcfa }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dash-card status-card">
+    <h3>Mettre à jour le statut</h3>
+    <div class="status-actions">
+      <button *ngFor="let s of statuses"
+              class="status-btn"
+              [class.active]="order.status === s"
+              [class]="s.toLowerCase()"
+              (click)="updateStatus(s)"
+              [disabled]="order.status === s">
+        {{ getStatusLabel(s) }}
+      </button>
+    </div>
+  </div>
+</div>

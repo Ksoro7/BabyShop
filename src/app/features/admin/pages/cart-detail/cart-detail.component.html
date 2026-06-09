@@ -1,0 +1,84 @@
+<div class="cart-detail-page">
+  <div class="page-header">
+    <a routerLink="/admin/paniers" class="btn-retour">← Retour aux paniers</a>
+    <h1 *ngIf="panier">Panier {{ panier.id | slice:0:8 }}...</h1>
+  </div>
+
+  <div class="loading" *ngIf="chargement">Chargement du panier...</div>
+
+  <ng-container *ngIf="panier">
+    <div class="info-cards">
+      <div class="info-card">
+        <label>Client</label>
+        <span class="valeur">{{ panier.customerName }}</span>
+      </div>
+      <div class="info-card">
+        <label>Email</label>
+        <span class="valeur">{{ panier.customerEmail }}</span>
+      </div>
+      <div class="info-card">
+        <label>Total</label>
+        <span class="valeur prix">{{ panier.total | prixFcfa }}</span>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2>Articles ({{ panier.articles.length }})</h2>
+    </div>
+
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Produit</th>
+          <th>Prix unit.</th>
+          <th>Qté</th>
+          <th>Total</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let article of panier.articles">
+          <td>
+            <div class="article-info">
+              <img *ngIf="article.imageUrl" [src]="article.imageUrl" alt="" class="article-img"
+                   (error)="$any($event.target).style.display='none'">
+              <span>{{ article.productName }}</span>
+            </div>
+          </td>
+          <td>{{ article.price | prixFcfa }}</td>
+          <td>{{ article.quantity }}</td>
+          <td><strong>{{ (article.price * article.quantity) | prixFcfa }}</strong></td>
+          <td>
+            <button class="btn-action btn-danger" (click)="supprimerArticle(article.id)">
+              Retirer
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-header">
+      <h2>Ajouter un article</h2>
+    </div>
+    <div class="ajout-article-form">
+      <div class="form-row">
+        <div class="form-groupe">
+          <label>Nom du produit</label>
+          <input type="text" [(ngModel)]="nouveauNom" placeholder="ex: T-shirt Premium" />
+        </div>
+        <div class="form-groupe">
+          <label>Prix (FCFA)</label>
+          <input type="number" [(ngModel)]="nouveauPrix" min="0" step="0.01" />
+        </div>
+        <div class="form-groupe">
+          <label>Quantité</label>
+          <input type="number" [(ngModel)]="nouvelleQuantite" min="1" />
+        </div>
+        <div class="form-groupe btn-group">
+          <label>&nbsp;</label>
+          <button class="btn-ajouter" (click)="ajouterArticle()">+ Ajouter</button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

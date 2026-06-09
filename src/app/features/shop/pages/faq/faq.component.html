@@ -1,0 +1,27 @@
+<div class="info-page">
+  <header class="info-header">
+    <div class="logo-small">BABYSHOP</div>
+    <a routerLink="/">← Retour à l'accueil</a>
+  </header>
+  <div class="info-content">
+    <h1>Foire Aux Questions</h1>
+    <p class="info-lead">Trouvez les réponses aux questions les plus fréquentes sur les commandes, la livraison et les retours.</p>
+
+    <div class="faq-list">
+      <div class="faq-item" *ngFor="let item of items">
+        <button class="faq-question" (click)="toggle(item)">
+          <span>{{ item.q }}</span>
+          <span class="faq-arrow" [class.open]="item.open">▼</span>
+        </button>
+        <div class="faq-answer" *ngIf="item.open">
+          <p>{{ item.a }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-cta">
+      <p>Vous avez encore des questions ? Contactez-nous sur WhatsApp</p>
+      <button class="btn-whatsapp-contact" routerLink="/contact">Contactez-nous</button>
+    </div>
+  </div>
+</div>

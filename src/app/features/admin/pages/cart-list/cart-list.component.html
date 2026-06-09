@@ -1,0 +1,51 @@
+<div class="cart-list-page">
+  <div class="page-header">
+    <h1>Gestion des paniers</h1>
+    <span class="sous-titre" *ngIf="(paniers$ | async) as paniers">
+      {{ paniers.length }} panier(s)
+    </span>
+  </div>
+
+  <div class="loading" *ngIf="(chargement$ | async)">
+    Chargement des paniers...
+  </div>
+
+  <div class="empty-state" *ngIf="!((chargement$ | async)) && ((paniers$ | async)?.length === 0)">
+    <p>Aucun panier pour le moment.</p>
+  </div>
+
+  <table class="dash-table" *ngIf="(paniers$ | async) as paniers">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Client</th>
+        <th>Articles</th>
+        <th>Total</th>
+        <th>Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let panier of paniers">
+        <td>
+          <a [routerLink]="['/admin/paniers', panier.id]" class="link-id">{{ panier.id | slice:0:8 }}...</a>
+        </td>
+        <td>
+          <div class="client-info">
+            <strong>{{ panier.customerName }}</strong>
+            <span class="client-email">{{ panier.customerEmail }}</span>
+          </div>
+        </td>
+        <td>{{ getTotalArticles(panier) }}</td>
+        <td><strong>{{ panier.total | prixFcfa }}</strong></td>
+        <td>{{ panier.createdAt | date:'dd/MM/yyyy' }}</td>
+        <td>
+          <div class="actions-cell">
+            <a [routerLink]="['/admin/paniers', panier.id]" class="btn-action">Voir</a>
+            <button class="btn-action btn-danger" (click)="supprimer(panier.id, $event)">Suppr.</button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

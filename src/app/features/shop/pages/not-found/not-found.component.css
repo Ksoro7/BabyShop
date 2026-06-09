@@ -1,0 +1,45 @@
+.not-found {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+  font-family: 'Inter', sans-serif;
+  text-align: center;
+  padding: 40px;
+}
+
+.not-found-content h1 {
+  font-size: 120px;
+  font-weight: 900;
+  color: #000;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.not-found-content h2 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.not-found-content p {
+  color: #666;
+  margin-bottom: 32px;
+  font-size: 16px;
+}
+
+.btn-home {
+  display: inline-block;
+  padding: 14px 32px;
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 15px;
+  transition: background 0.2s;
+}
+
+.btn-home:hover {
+  background: #333;
+}

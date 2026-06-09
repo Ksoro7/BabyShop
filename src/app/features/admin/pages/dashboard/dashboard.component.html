@@ -1,0 +1,111 @@
+<div class="dashboard-page">
+  <header class="dash-header">
+    <h1>Tableau de bord</h1>
+    <span class="dash-date">{{ today }}</span>
+  </header>
+
+  <ng-container *ngIf="(kpis$ | async) as kpis">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-icon revenue">💰</span>
+        <div class="kpi-info">
+          <span class="kpi-value">{{ kpis.totalRevenue | prixFcfa }}</span>
+          <span class="kpi-label">Revenu total</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-icon orders">📦</span>
+        <div class="kpi-info">
+          <span class="kpi-value">{{ kpis.totalOrders }}</span>
+          <span class="kpi-label">Commandes totales</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-icon avg">🛒</span>
+        <div class="kpi-info">
+          <span class="kpi-value">{{ kpis.avgCartValue | prixFcfa }}</span>
+          <span class="kpi-label">Panier moyen</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-icon" style="background:#fee2e2">🔴</span>
+        <div class="kpi-info">
+          <span class="kpi-value" style="color:#dc2626">{{ kpis.produitsEnRupture }}</span>
+          <span class="kpi-label">Produits en rupture</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-icon" style="background:#fef3c7">🟠</span>
+        <div class="kpi-info">
+          <span class="kpi-value" style="color:#f59e0b">{{ kpis.produitsStockFaible }}</span>
+          <span class="kpi-label">Stock faible</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-icon" style="background:#dbeafe">📋</span>
+        <div class="kpi-info">
+          <span class="kpi-value">{{ kpis.commandesDuJour }}</span>
+          <span class="kpi-label">Commandes aujourd'hui</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-icon" style="background:#dcfce7">💵</span>
+        <div class="kpi-info">
+          <span class="kpi-value">{{ kpis.caDuJour | prixFcfa }}</span>
+          <span class="kpi-label">CA du jour</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-card full-width" *ngIf="kpis.produitsCritiques?.length">
+      <div class="card-header">
+        <h3>Produits avec le stock le plus faible</h3>
+      </div>
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th>Produit</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of kpis.produitsCritiques">
+            <td>{{ p.nom }}</td>
+            <td>
+              <span class="stock-badge" [class.low]="p.stock <= 10">{{ p.stock }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="dash-card full-width">
+      <div class="card-header">
+        <h3>Dernières commandes</h3>
+        <a routerLink="/admin/orders" class="view-all">Voir tout</a>
+      </div>
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th>Commande</th>
+            <th>Client</th>
+            <th>Total</th>
+            <th>Statut</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of kpis.recentOrders">
+            <td>{{ order.id | slice:0:8 }}...</td>
+            <td>{{ order.customer }}</td>
+            <td>{{ order.total | prixFcfa }}</td>
+            <td>
+              <span class="status-badge" [class]="order.status.toLowerCase()">{{ getStatusLabel(order.status) }}</span>
+            </td>
+            <td>{{ order.date | date:'dd/MM/yyyy' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+</div>

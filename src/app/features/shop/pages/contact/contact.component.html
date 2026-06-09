@@ -1,0 +1,34 @@
+<div class="info-page">
+  <header class="info-header">
+    <div class="logo-small">BABYSHOP</div>
+    <a routerLink="/">← Retour à l'accueil</a>
+  </header>
+  <div class="info-content">
+    <h1>Contactez-nous</h1>
+    <p class="info-lead">Nous sommes là pour vous aider. N'hésitez pas à nous contacter à tout moment.</p>
+
+    <div class="contact-grid">
+      <div class="contact-card">
+        <span class="contact-icon">💬</span>
+        <h3>WhatsApp</h3>
+        <p>Réponse la plus rapide en quelques minutes</p>
+        <p class="contact-numero">01 52 77 85 48</p>
+        <button class="btn-whatsapp-contact" (click)="onWhatsApp()">
+          Discuter sur WhatsApp
+        </button>
+      </div>
+      <div class="contact-card">
+        <span class="contact-icon">📧</span>
+        <h3>E-mail</h3>
+        <p>Nous répondons dans les 24 heures</p>
+        <a href="mailto:hello@babyshop.com" class="contact-link">hello@babyshop.com</a>
+      </div>
+      <div class="contact-card">
+        <span class="contact-icon">📍</span>
+        <h3>Adresse</h3>
+        <p>Douala, Cameroun</p>
+        <span class="contact-link">Carte →</span>
+      </div>
+    </div>
+  </div>
+</div>

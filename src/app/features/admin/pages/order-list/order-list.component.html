@@ -1,0 +1,37 @@
+<div class="page">
+  <header class="dash-header">
+    <div>
+      <h1>Commandes</h1>
+      <span class="dash-count">{{ (orders$ | async)?.length }} commandes</span>
+    </div>
+  </header>
+
+  <div class="dash-card">
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Commande</th>
+          <th>Client</th>
+          <th>Total</th>
+          <th>Statut</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of orders$ | async">
+          <td class="order-id">{{ order.id | slice:0:8 }}...</td>
+          <td>{{ order.customerName }}</td>
+          <td class="order-total">{{ order.total | prixFcfa }}</td>
+          <td>
+            <span class="status-badge" [class]="order.status.toLowerCase()">{{ getStatusLabel(order.status) }}</span>
+          </td>
+          <td>{{ order.createdAt | date:'dd/MM/yyyy' }}</td>
+          <td>
+            <a [routerLink]="['/admin/orders', order.id]" class="action-link">Voir</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

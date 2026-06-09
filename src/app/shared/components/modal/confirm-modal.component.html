@@ -1,0 +1,13 @@
+<div class="modal-overlay" *ngIf="visible" (click)="onCancel()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <h3 class="modal-title">{{ title }}</h3>
+    <p class="modal-message">{{ message }}</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" (click)="onCancel()" [disabled]="loading">{{ cancelLabel }}</button>
+      <button class="btn btn-danger" (click)="onConfirm()" [disabled]="loading">
+        <span class="spinner-small" *ngIf="loading"></span>
+        {{ loading ? 'Suppression...' : confirmLabel }}
+      </button>
+    </div>
+  </div>
+</div>
